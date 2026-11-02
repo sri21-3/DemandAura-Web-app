@@ -55,45 +55,85 @@ import {
 import { parseSegmentationReport } from '../utils/reportParser';
 
 /**
- * Clean date formatter to display clear week dates instead of W-1, W+1 relative tags.
- * e.g., "2026-09-27" -> "Sep 27" (short), "Sep 27, 2026" (standard), "Week of Sep 27, 2026" (full)
+ * Computes the 7-day week end date (startDate + 6 days), which ends one day before the next week start.
+ * E.g., "2026-11-08" -> ends "2026-11-14" (before next week "2026-11-15").
+ */
+export function computeWeekEndDate(isoStartDate: string): string {
+  if (!isoStartDate) return '';
+  const parts = isoStartDate.split('-').map((p) => parseInt(p, 10));
+  if (parts.length !== 3 || parts.some(isNaN)) return isoStartDate;
+  // Use UTC to prevent any DST or local timezone shifts
+  const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  d.setUTCDate(d.getUTCDate() + 6);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Clean week range formatter displaying the full 7-day period [Week Start – Week End].
+ * E.g., "2026-11-08" -> "2026-11-08 – 2026-11-14" (standard/iso), "Nov 08–14" (short), "Nov 08 – Nov 14, 2026 (2026-11-08 – 2026-11-14)" (full)
+ */
+export function formatWeekRange(
+  isoStartDate: string,
+  style: 'iso' | 'short' | 'standard' | 'full' = 'iso'
+): string {
+  if (!isoStartDate) return '';
+  const endDate = computeWeekEndDate(isoStartDate);
+
+  if (style === 'iso' || style === 'standard') {
+    return `${isoStartDate} – ${endDate}`;
+  }
+
+  const startParts = isoStartDate.split('-').map((p) => parseInt(p, 10));
+  const endParts = endDate.split('-').map((p) => parseInt(p, 10));
+  if (startParts.length !== 3 || endParts.length !== 3) {
+    return `${isoStartDate} – ${endDate}`;
+  }
+
+  const monthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  const sMonth = monthNames[startParts[1] - 1] || `${startParts[1]}`;
+  const eMonth = monthNames[endParts[1] - 1] || `${endParts[1]}`;
+  const sDay = startParts[2] < 10 ? `0${startParts[2]}` : `${startParts[2]}`;
+  const eDay = endParts[2] < 10 ? `0${endParts[2]}` : `${endParts[2]}`;
+  const year = startParts[0];
+
+  if (style === 'short') {
+    if (sMonth === eMonth) {
+      return `${sMonth} ${sDay}–${eDay}`;
+    }
+    return `${sMonth} ${sDay} – ${eMonth} ${eDay}`;
+  }
+
+  // style === 'full'
+  if (sMonth === eMonth) {
+    return `${sMonth} ${sDay} – ${eDay}, ${year} (${isoStartDate} – ${endDate})`;
+  }
+  return `${sMonth} ${sDay} – ${eMonth} ${eDay}, ${year} (${isoStartDate} – ${endDate})`;
+}
+
+/**
+ * Backward compatibility alias for single week date displays
  */
 export function formatWeekDate(
   isoDate: string,
   format: 'short' | 'standard' | 'full' = 'standard'
 ): string {
-  if (!isoDate) return '';
-  const parts = isoDate.split('-');
-  if (parts.length === 3) {
-    const year = parts[0];
-    const monthIdx = parseInt(parts[1], 10) - 1;
-    const day = parseInt(parts[2], 10);
-    const monthNames = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    const monthName = monthNames[monthIdx] || parts[1];
-    const paddedDay = day < 10 ? `0${day}` : `${day}`;
-
-    if (format === 'short') {
-      return `${monthName} ${paddedDay}`;
-    }
-    if (format === 'full') {
-      return `Week of ${monthName} ${paddedDay}, ${year}`;
-    }
-    return `${monthName} ${paddedDay}, ${year}`;
-  }
-  return isoDate;
+  return formatWeekRange(isoDate, format === 'short' ? 'short' : format === 'full' ? 'full' : 'iso');
 }
 
 interface CustomTooltipProps {
@@ -125,20 +165,25 @@ const ChartCustomTooltip: React.FC<CustomTooltipProps> = ({
       : data.forecastValue;
 
   return (
-    <div className="bg-slate-950/95 backdrop-blur-md border border-slate-700/80 rounded-xl p-3.5 shadow-2xl text-white space-y-2 min-w-[240px]">
+    <div className="bg-slate-950/95 backdrop-blur-md border border-slate-700/80 rounded-xl p-3.5 shadow-2xl text-white space-y-2 min-w-[260px]">
       <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-        <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-200">
-          <Calendar className="w-3.5 h-3.5 text-cyan-400" />
-          <span>{formatWeekDate(data.week_date, 'full')}</span>
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-cyan-300">
+            <Calendar className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <span>{formatWeekRange(data.week_date, 'iso')}</span>
+          </div>
+          <div className="text-[10px] text-slate-400 font-medium pl-5">
+            {formatWeekRange(data.week_date, 'short')} (7-day week)
+          </div>
         </div>
         <span
-          className={`px-2 py-0.5 text-[10px] font-bold rounded-md uppercase tracking-wider ${
+          className={`px-2 py-0.5 text-[10px] font-bold rounded-md uppercase tracking-wider shrink-0 ${
             isHistorical
               ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'
               : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
           }`}
         >
-          {isHistorical ? 'Historical Actual' : 'Projection'}
+          {isHistorical ? 'Historical' : 'Projection'}
         </span>
       </div>
 
@@ -553,7 +598,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs text-cyan-300 font-medium">
             <span className="flex items-center gap-1 text-emerald-300">
               <Activity className="w-3.5 h-3.5" />
-              Demand vs. Hype Divergence
+              Attention-Intent Divergence
             </span>
             <span aria-hidden="true" className="text-slate-600">➔</span>
             <span className="flex items-center gap-1 text-cyan-300">
@@ -602,16 +647,16 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              Demand vs. Hype Divergence
+              Attention-Intent Divergence
             </button>
           </div>
         </div>
 
         <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          Market Demand Intelligence: Divergence &amp; 8-Week Forecast
+          Market Demand Intelligence: Attention-Intent Divergence &amp; 8-Week Forecast
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-          Unifies <strong>shopper demand vs. media hype balance</strong> with{' '}
+          Unifies <strong>Attention-Intent Divergence</strong> (Media Attention vs. Consumer Intent) with{' '}
           <strong>4-week verified historical ground truth</strong> and a{' '}
           <strong>4-week recursive forward projection</strong>. Gain complete visibility
           into whether consumer intent is genuine and where it is heading week-by-week.
@@ -779,17 +824,18 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
             </div>
           )}
 
-          {/* Why Combine Divergence & Forecast Box */}
+          {/* Why Combine Attention-Intent Divergence & Forecast Box */}
           <div className="pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-600">
             <div className="font-semibold text-slate-900 flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-cyan-600" />
-              Why Combine Divergence &amp; Forecast?
+              Why Combine Attention-Intent Divergence &amp; Forecast?
             </div>
             <p className="leading-relaxed">
-              <strong>Divergence</strong> assesses if current demand is genuine or
-              merely media hype. The <strong>Forecast</strong> maps the actual
+              <strong>Attention-Intent Divergence ($Search - Media$)</strong> assesses if consumer intent is
+              organically leading the market (+0.20 to +1.00), in healthy equilibrium (-0.05 to +0.20),
+              or clouded by press noise (-1.00 to -0.05). The <strong>Forecast</strong> maps the actual
               week-by-week search index curve, showing exactly when peak interest
-              will occur to coordinate ad timing and inventory orders.
+              will occur to coordinate ad timing and inventory replenishment.
             </p>
           </div>
         </div>
@@ -801,7 +847,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
               <div className="flex items-center justify-between">
                 <div className="text-xs font-semibold text-slate-700 flex items-center gap-2">
                   <Activity className="w-4 h-4 text-cyan-600 animate-spin" />
-                  Evaluating Market Divergence &amp; Generating 8-Week Trajectory...
+                  Evaluating Attention-Intent Divergence &amp; Generating 8-Week Trajectory...
                 </div>
                 <div className="text-xs font-mono-tabular text-slate-500">
                   {(elapsedMs / 1000).toFixed(1)}s
@@ -820,22 +866,28 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
             <>
               {/* Executive Metrics Strip: 5 KPI Cards (Divergence + 8W Flow) */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                {/* Metric 1: Divergence Score */}
+                {/* Metric 1: Attention-Intent Divergence Score */}
                 <div className="card-aura rounded-2xl p-3.5 space-y-1 relative overflow-hidden bg-gradient-to-b from-teal-50/40 to-white">
                   <div
                     className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${
-                      scoreVal >= 0
+                      scoreVal >= 0.2
                         ? 'from-emerald-400 to-teal-500'
+                        : scoreVal >= -0.05
+                        ? 'from-cyan-400 to-blue-500'
                         : 'from-amber-400 to-rose-500'
                     }`}
                   />
                   <div className="text-[11px] font-semibold text-teal-800 flex items-center gap-1">
                     <Activity className="w-3.5 h-3.5 text-teal-600" />
-                    Divergence Score
+                    Attention-Intent Score
                   </div>
                   <div
                     className={`text-xl font-bold font-mono-tabular ${
-                      scoreVal >= 0 ? 'text-emerald-700' : 'text-amber-700'
+                      scoreVal >= 0.2
+                        ? 'text-emerald-700'
+                        : scoreVal >= -0.05
+                        ? 'text-cyan-700'
+                        : 'text-amber-700'
                     }`}
                   >
                     {divergence ? (
@@ -849,10 +901,10 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                   </div>
                   <div className="text-[10px] text-slate-500 truncate">
                     {scoreVal >= 0.2
-                      ? 'Underserved Demand'
-                      : scoreVal >= 0
-                      ? 'Balanced Market'
-                      : 'Media-Saturated'}
+                      ? 'Organic Demand'
+                      : scoreVal >= -0.05
+                      ? 'Synchronized Market'
+                      : 'Press-Heavy Noise'}
                   </div>
                 </div>
 
@@ -870,7 +922,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                     {lastHistorical
                       ? `Latest: ${lastHistorical.search_interest.toFixed(
                           1
-                        )} (${formatWeekDate(lastHistorical.week_date, 'short')})`
+                        )} (${formatWeekRange(lastHistorical.week_date, 'iso')})`
                       : 'Historical window'}
                   </div>
                 </div>
@@ -887,10 +939,10 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                   </div>
                   <div className="text-[10px] text-slate-500 font-mono-tabular truncate">
                     {forecastPoints.length > 0
-                      ? `${formatWeekDate(
+                      ? `${formatWeekRange(
                           forecastPoints[0].week_date,
                           'short'
-                        )} ➔ ${formatWeekDate(
+                        )} ➔ ${formatWeekRange(
                           forecastPoints[forecastPoints.length - 1].week_date,
                           'short'
                         )}`
@@ -938,7 +990,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                   </div>
                   <div className="text-[10px] text-slate-500 font-mono-tabular truncate">
                     {peakPoint
-                      ? formatWeekDate(peakPoint.week_date, 'full')
+                      ? formatWeekRange(peakPoint.week_date, 'iso')
                       : 'Forecast horizon'}
                   </div>
                 </div>
@@ -955,22 +1007,32 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-slate-700 leading-relaxed">
-                  {divergence && scoreVal >= 0 ? (
+                  {divergence && scoreVal >= 0.2 ? (
                     <>
-                      <strong>Underserved Market Balance:</strong> Shopper search interest is
-                      running ahead of media coverage (Divergence score: <strong>+{scoreVal.toFixed(3)}</strong>).{' '}
+                      <strong>Organic / Consumer-Led Demand (+0.20 to +1.00):</strong> Consumer search
+                      interest significantly outpaces media coverage (Divergence score: <strong>+{scoreVal.toFixed(3)}</strong>).{' '}
+                      Untapped Opportunity — people are actively searching for and caring about this category heavily, but mainstream
+                      media or industry press hasn&apos;t caught on yet. Grassroots movement waiting for marketing investment or product expansion.{' '}
+                    </>
+                  ) : divergence && scoreVal >= -0.05 ? (
+                    <>
+                      <strong>Synchronized Market (-0.05 to +0.20):</strong> Media attention and consumer search
+                      are well-aligned (Divergence score: <strong>{scoreVal >= 0 ? '+' : ''}{scoreVal.toFixed(3)}</strong>).{' '}
+                      Healthy Equilibrium — the market is stable; public curiosity matches the amount of industry conversation.{' '}
                     </>
                   ) : divergence ? (
                     <>
-                      <strong>Media-Saturated Warning:</strong> Press and media volume currently outpace
-                      organic consumer search momentum (Divergence score: <strong>{scoreVal.toFixed(3)}</strong>).{' '}
+                      <strong>Press-Heavy / Editorial Noise (-1.00 to -0.05):</strong> Media volume significantly
+                      outpaces consumer search interest (Divergence score: <strong>{scoreVal.toFixed(3)}</strong>).{' '}
+                      Over-Reported / Saturated Noise — the industry or news cycle is talking constantly, but everyday consumers
+                      aren&apos;t translating that into search behavior.{' '}
                     </>
                   ) : null}
 
                   {hasHistorical && lastHistorical ? (
                     <>
                       Over the verified 4-week historical window (ending{' '}
-                      <strong>{formatWeekDate(lastHistorical.week_date, 'standard')}</strong>), search interest
+                      <strong>{formatWeekRange(lastHistorical.week_date, 'iso')}</strong>), search interest
                       averaged <strong>{meanHistorical.toFixed(2)}</strong>. Looking ahead across the next 4 weeks,
                       the model projects demand to{' '}
                       <strong>
@@ -978,8 +1040,8 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                         {meanForecast.toFixed(2)} ({momentumShift >= 0 ? '+' : ''}{momentumShift.toFixed(2)} pts shift)
                       </strong>
                       , reaching a projected peak of{' '}
-                      <strong>{peakPoint?.predicted_search_interest.toFixed(2)}</strong> during the{' '}
-                      <strong>{peakPoint ? formatWeekDate(peakPoint.week_date, 'full') : ''}</strong>.
+                      <strong>{peakPoint?.predicted_search_interest.toFixed(2)}</strong> during the week of{' '}
+                      <strong>{peakPoint ? formatWeekRange(peakPoint.week_date, 'iso') : ''}</strong>.
                       {momentumShift >= 0
                         ? ' Recommended strategy: Pre-position regional stock and scale targeted digital campaigns 10–14 days prior to peak interest to maximize conversion rates.'
                         : ' Recommended strategy: Maintain lean inventory replenishment and focus promotions on converting existing high-intent shoppers before demand softens.'}
@@ -993,21 +1055,27 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                 <div className="card-aura rounded-2xl p-6 space-y-5 relative overflow-hidden">
                   <div
                     className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${
-                      scoreVal >= 0
+                      scoreVal >= 0.2
                         ? 'from-emerald-400 via-teal-500 to-cyan-500'
+                        : scoreVal >= -0.05
+                        ? 'from-cyan-400 via-blue-500 to-indigo-500'
                         : 'from-amber-400 via-orange-500 to-rose-500'
                     }`}
                   />
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                     <div>
                       <div className="text-xs text-teal-700 font-medium">
-                        Market Balance &amp; Saturation Diagnostic
+                        Media Attention vs. Consumer Intent ($Search - Media$)
                       </div>
                       <h3 className="text-base font-bold text-slate-900">
-                        Demand vs. Hype Divergence Score:{' '}
+                        Attention-Intent Divergence Score:{' '}
                         <span
                           className={`font-mono-tabular ${
-                            scoreVal >= 0 ? 'text-emerald-700' : 'text-amber-700'
+                            scoreVal >= 0.2
+                              ? 'text-emerald-700'
+                              : scoreVal >= -0.05
+                              ? 'text-cyan-700'
+                              : 'text-amber-700'
                           }`}
                         >
                           {scoreVal >= 0 ? '+' : ''}
@@ -1024,24 +1092,28 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs text-slate-500 font-mono-tabular">
                       <span className="text-amber-800 font-semibold">
-                        -1.00 (Media Hype)
+                        -1.00 (Media Attention)
                       </span>
-                      <span className="text-slate-600 font-semibold">
-                        0.00 (Balanced)
+                      <span className="text-cyan-800 font-semibold">
+                        -0.05 to +0.20 (Synchronized)
                       </span>
                       <span className="text-emerald-800 font-semibold">
-                        +1.00 (Underserved Demand)
+                        +1.00 (Consumer Intent)
                       </span>
                     </div>
                     <div className="relative h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
                       <div
                         className="absolute top-0 bottom-0 w-0.5 bg-slate-400 z-10"
                         style={{ left: `${zeroMarkerPercent}%` }}
-                        title="Balanced Market (0.00)"
+                        title="Zero Balance (0.00)"
                       />
                       <div
                         className={`h-full transition-all ${
-                          scoreVal >= 0 ? 'bg-emerald-600' : 'bg-amber-600'
+                          scoreVal >= 0.2
+                            ? 'bg-emerald-600'
+                            : scoreVal >= -0.05
+                            ? 'bg-cyan-600'
+                            : 'bg-amber-600'
                         }`}
                         style={{ width: `${gaugePercent}%` }}
                       />
@@ -1051,7 +1123,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                   {/* 3 Zones Guide */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
                     <div
-                      className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+                      className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                         scoreVal < -0.05
                           ? 'bg-amber-100/70 border-amber-300 ring-2 ring-amber-400/40'
                           : 'bg-amber-50/50 border-amber-200/80'
@@ -1065,35 +1137,45 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="font-semibold text-slate-900">Media Hype Saturation</div>
-                      <p className="text-slate-600 leading-relaxed">
-                        PR chatter outpaces search momentum. Keep inventory disciplined and avoid broad awareness campaigns.
-                      </p>
+                      <div className="font-semibold text-slate-900">Press-Heavy / Editorial Noise</div>
+                      <div className="text-slate-700 leading-relaxed text-[11px] space-y-1">
+                        <div>
+                          <strong>What it means:</strong> Media volume significantly outpaces consumer search interest.
+                        </div>
+                        <div>
+                          <strong>Business interpretation:</strong> Over-Reported / Saturated Noise. The industry or news cycle is talking constantly, but everyday consumers aren&apos;t translating that into search behavior. Often driven by PR campaigns that haven&apos;t resonated with the mass market.
+                        </div>
+                      </div>
                     </div>
 
                     <div
-                      className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+                      className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                         scoreVal >= -0.05 && scoreVal <= 0.2
-                          ? 'bg-slate-100/90 border-slate-300 ring-2 ring-slate-400/40'
+                          ? 'bg-cyan-100/70 border-cyan-300 ring-2 ring-cyan-400/40'
                           : 'bg-slate-50 border-slate-200/80'
                       }`}
                     >
-                      <div className="font-semibold text-slate-700 flex items-center justify-between">
+                      <div className="font-semibold text-cyan-900 flex items-center justify-between">
                         <span>-0.05 to +0.20</span>
                         {scoreVal >= -0.05 && scoreVal <= 0.2 && (
-                          <span className="px-1.5 py-0.5 bg-slate-800 text-white rounded text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 bg-cyan-700 text-white rounded text-[10px] font-bold">
                             Active
                           </span>
                         )}
                       </div>
-                      <div className="font-semibold text-slate-900">Balanced Market</div>
-                      <p className="text-slate-600 leading-relaxed">
-                        Consumer interest and media visibility move together. Maintain steady replenishment.
-                      </p>
+                      <div className="font-semibold text-slate-900">Synchronized Market</div>
+                      <div className="text-slate-700 leading-relaxed text-[11px] space-y-1">
+                        <div>
+                          <strong>What it means:</strong> Media attention and consumer search are well-aligned.
+                        </div>
+                        <div>
+                          <strong>Business interpretation:</strong> Healthy Equilibrium. The market is stable; public curiosity matches the amount of industry conversation. Maintain steady replenishment and sustained brand presence.
+                        </div>
+                      </div>
                     </div>
 
                     <div
-                      className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+                      className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                         scoreVal > 0.2
                           ? 'bg-emerald-100/70 border-emerald-300 ring-2 ring-emerald-400/40'
                           : 'bg-emerald-50/50 border-emerald-200/80'
@@ -1107,10 +1189,15 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="font-semibold text-slate-900">Underserved Demand</div>
-                      <p className="text-slate-600 leading-relaxed">
-                        Shoppers are searching faster than media buzz. Prime market for paid search and product launches.
-                      </p>
+                      <div className="font-semibold text-slate-900">Organic / Consumer-Led Demand</div>
+                      <div className="text-slate-700 leading-relaxed text-[11px] space-y-1">
+                        <div>
+                          <strong>What it means:</strong> Consumer search interest significantly outpaces media coverage.
+                        </div>
+                        <div>
+                          <strong>Business interpretation:</strong> Untapped Opportunity. People are searching for and caring about this category heavily, but mainstream media hasn&apos;t caught on yet. A grassroots movement ready for marketing investment.
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -1204,7 +1291,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                         {formatEntityLabel(forecast.category)}
                       </h3>
                       <p className="text-xs text-slate-500">
-                        Weekly Search Index (0–100 Scale) · Seamless transition from historical ground truth to forward projection
+                        Weekly Search Index (0–100 Scale) · Each point spans a full 7-day period (e.g. 2026-11-08 – 2026-11-14 ending prior to next week start)
                       </p>
                     </div>
 
@@ -1371,7 +1458,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                       <thead>
                         <tr className="border-b border-slate-200 text-slate-500 bg-slate-50/80">
                           <th className="py-2.5 px-4 font-semibold">Timeline Phase</th>
-                          <th className="py-2.5 px-4 font-semibold">Week Period</th>
+                          <th className="py-2.5 px-4 font-semibold">Week Period (7 Days: Start – End)</th>
                           <th className="py-2.5 px-4 font-semibold text-right">
                             Search Interest Index (0–100)
                           </th>
@@ -1418,14 +1505,19 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
                                   ) : (
                                     <>
                                       <TrendingUp className="w-3 h-3 text-cyan-600" />
-                                      ML Forecast
+                                      Projection
                                     </>
                                   )}
                                 </span>
                               </td>
 
-                              <td className="py-2.5 px-4 font-mono-tabular font-semibold text-slate-900">
-                                {formatWeekDate(row.week_date, 'full')}
+                              <td className="py-2.5 px-4 font-mono-tabular">
+                                <div className="font-bold text-slate-900 text-xs">
+                                  {formatWeekRange(row.week_date, 'iso')}
+                                </div>
+                                <div className="text-[11px] text-slate-500 font-normal">
+                                  {formatWeekRange(row.week_date, 'short')} (7-day week)
+                                </div>
                               </td>
 
                               <td className="py-2.5 px-4 text-right font-mono-tabular font-bold text-slate-900 text-sm">
@@ -1483,7 +1575,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
                 Select your Target Country and Consumer Category on the left, then click{' '}
                 <strong>&ldquo;Run Full Demand Analysis&rdquo;</strong>. The system will concurrently
-                compute the Demand vs. Hype Divergence Score alongside the full 8-week continuous
+                compute the Attention-Intent Divergence Score alongside the full 8-week continuous
                 trajectory (4-week historical ground truth + 4-week forward forecast).
               </p>
             </div>

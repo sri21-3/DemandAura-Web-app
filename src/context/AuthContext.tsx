@@ -47,7 +47,7 @@ import {
 } from '../types/models';
 
 export const MODEL_DISPLAY_NAME_MAP: Record<ModelTypeKey, string> = {
-  divergence: 'Demand-to-Hype Divergence Score Predictor (XGBoost)',
+  divergence: 'Attention-Intent Divergence Score Model (XGBoost)',
   forecast: 'Multi-Week Search Interest Forecaster (LightGBM)',
   segmentation_overall: 'Overall Country-Category Market Segmentation (K-Means k=4)',
   segmentation_4w: '4-Weeks Rolling Market Segmentation (K-Means k=7)',

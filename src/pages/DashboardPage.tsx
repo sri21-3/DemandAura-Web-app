@@ -256,7 +256,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               : 'Market Foresight Command Center'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-            Real-time consumer demand vs. media hype signals, 4-week search
+            Real-time attention-intent divergence signals, 4-week search
             interest trajectories, and dynamic weekly market segment reports.
           </p>
         </div>
@@ -280,7 +280,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             onClick={() => onNavigate('divergence')}
             className="px-4 py-2.5 text-xs font-semibold text-white btn-aura-primary rounded-xl cursor-pointer whitespace-nowrap"
           >
-            + Check Demand vs. Hype Score
+            + Check Attention-Intent Divergence
           </button>
         </div>
       </div>
@@ -648,7 +648,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           )}
         </div>
 
-        {/* Top Overall Demand-to-Hype Ratio Markets */}
+        {/* Top Overall Demand-to-Media Ratio Markets */}
         <div className="card-aura rounded-2xl overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 bg-gradient-to-r from-indigo-50/60 via-violet-50/30 to-transparent flex items-center justify-between">
             <div>
@@ -878,7 +878,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               No market analyses recorded yet
             </div>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Check a Demand vs. Hype Divergence Score or run a 4-Week Search
+              Check an Attention-Intent Divergence Score or run a 4-Week Search
               Interest Forecast to automatically save your market findings here.
             </p>
             <button
@@ -886,7 +886,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               onClick={() => onNavigate('divergence')}
               className="px-4 py-2.5 text-xs font-semibold text-white btn-aura-primary rounded-xl cursor-pointer"
             >
-              Check Demand vs. Hype Score
+              Check Attention-Intent Divergence
             </button>
           </div>
         ) : (

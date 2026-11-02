@@ -362,7 +362,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         });
         probes.push({
           endpoint: '/predict/divergence',
-          name: 'Demand-to-Hype Divergence Model (XGBoost)',
+          name: 'Attention-Intent Divergence Model (XGBoost)',
           status: 'online',
           latencyMs: Math.round(performance.now() - t1),
           statusCode: 200,
@@ -371,7 +371,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       } catch {
         probes.push({
           endpoint: '/predict/divergence',
-          name: 'Demand-to-Hype Divergence Model (XGBoost)',
+          name: 'Attention-Intent Divergence Model (XGBoost)',
           status: 'degraded',
           latencyMs: Math.round(performance.now() - t1),
           lastChecked: timestamp,

@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate('divergence')}
                   className="hover:text-cyan-300 transition-colors cursor-pointer"
                 >
-                  Demand vs. Hype Divergence Score
+                  Attention-Intent Divergence Score
                 </button>
               </li>
               <li>
@@ -201,7 +201,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Fair Use & Trademark Disclaimer */}
         <div className="pt-4 border-t border-slate-800/80 text-[11px] text-slate-500 leading-relaxed">
           <p>
-            <strong>Research Fair Use &amp; Trademark Notice:</strong> DemandAura is an independent machine learning demand intelligence platform. Search interest metrics are derived from normalized public Google Trends™ signals alongside macroeconomic and media datasets. Google, Google Trends, Firebase, and related marks are registered trademarks of Google LLC. DemandAura is not affiliated with, sponsored by, or endorsed by Google LLC or Alphabet Inc.
+            <strong>Platform Notice:</strong> DemandAura is an independent market demand intelligence platform. Search interest metrics and market indicators are synthesized from normalized search patterns, macroeconomic context, and media signals. All referenced product names, logos, and brands are property of their respective owners. DemandAura is not affiliated with, sponsored by, or endorsed by any third-party data providers.
           </p>
         </div>
       </div>

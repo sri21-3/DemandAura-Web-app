@@ -425,10 +425,10 @@ export const FEATURE_DESCRIPTIONS: Record<
  */
 export const MODEL_SPECIFICATIONS = {
   divergence: {
-    name: 'Demand vs. Hype Divergence Score',
+    name: 'Attention-Intent Divergence Score',
     endpoint: API_ENDPOINTS.PREDICT_DIVERGENCE,
     method: 'POST',
-    algorithm: 'Demand vs. Media Balance Analysis',
+    algorithm: 'Media Attention vs. Consumer Intent Analysis (Search - Media)',
     hyperparameters:
       '14 Countries · 3 Consumer Verticals · -1.00 to +1.00 Scale',
     metrics: {

@@ -97,7 +97,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
       <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-200/70 rounded-lg w-fit">
         {[
           { id: 'all', label: `All Analyses (${predictions.length})` },
-          { id: 'divergence', label: 'Demand vs. Hype Score' },
+          { id: 'divergence', label: 'Attention-Intent Divergence' },
           { id: 'forecast', label: '4-Week Search Forecast' },
           { id: 'segmentation_overall', label: '3+ Year Market Groups' },
           { id: 'segmentation_4w', label: '4-Week Momentum Profiles' },
@@ -125,7 +125,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
               No saved market analyses yet
             </div>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Check a Demand vs. Hype Divergence Score, run a 4-Week Search
+              Check an Attention-Intent Divergence Score, run a 4-Week Search
               Interest Forecast, or explore Market Segmentation to save your
               analyses and planning notes here.
             </p>
@@ -135,7 +135,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
                 onClick={() => onNavigate('divergence')}
                 className="px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer"
               >
-                Check Demand vs. Hype Score
+                Check Attention-Intent Divergence
               </button>
               <button
                 type="button"

@@ -32,7 +32,7 @@ const PRESENTATION_SLIDES: SlideItem[] = [
       {
         heading: 'Architecture & Engine',
         detail:
-          'Production-grade Machine Learning pipeline uniting Google Trends™, GDELT news tone, and World Bank macroeconomic signals.',
+          'Production-grade demand intelligence pipeline uniting consumer search momentum, news media sentiment, and macroeconomic purchasing power.',
       },
     ],
     footerNote:
@@ -92,36 +92,36 @@ const PRESENTATION_SLIDES: SlideItem[] = [
   },
   {
     number: '04',
-    section: 'Data Pipeline & Feature Engineering',
-    title: 'Four Real-World Data Pillars & Weekly ETL Pipeline',
+    section: 'Market Signals & Indicator Engineering',
+    title: 'Four Strategic Market Signals & Continuous Monitoring',
     subtitle:
-      'Multi-source weekly ingestion combining consumer search trends, global news tone, macroeconomic indicators, and retail calendars.',
+      'Multi-source ingestion combining consumer search trends, editorial news tone, macroeconomic context, and retail calendars.',
     bullets: [
       {
-        heading: 'Pillar 1 · Consumer Search Trends (Google Trends)',
+        heading: 'Pillar 1 · Consumer Search Trends & Query Velocity',
         detail:
           'Weekly 0–100 search popularity index, 1W/2W/4W lags, 4-week rolling mean & volatility (std), search velocity (1st derivative), and search acceleration (2nd derivative).',
       },
       {
-        heading: 'Pillar 2 · Global News Volume & Sentiment (GDELT)',
+        heading: 'Pillar 2 · Global News Volume & Editorial Sentiment',
         detail:
           'Weekly article volume, log-scaled media volume, 4-week rolling media mean, net editorial sentiment, emotional polarity, launch activity density, and publisher diversity.',
       },
       {
-        heading: 'Pillars 3 & 4 · Macroeconomics (World Bank) & Seasonal Calendar',
+        heading: 'Pillars 3 & 4 · Macroeconomic Purchasing Power & Seasonal Calendar',
         detail:
           'GDP per capita (USD purchasing power), annual inflation rate (%), internet penetration (%), national public holiday counts, and cyclical week encodings (sin_week, cos_week).',
       },
     ],
     footerNote:
-      'Slide 04 / 10 · Data Engineering · Automated Weekly Feature Computation',
+      'Slide 04 / 10 · Market Signals · Continuous Multi-Source Feature Computation',
   },
   {
     number: '05',
     section: 'Predictive Model 01 · XGBoost Regressor',
-    title: 'Demand vs. Hype Divergence Score (-1.00 to +1.00)',
+    title: 'Attention-Intent Divergence Score (-1.00 to +1.00)',
     subtitle:
-      'Quantifies whether organic consumer search momentum is outpacing or lagging behind media coverage in real time.',
+      'Captures the divergence between Media Attention and Consumer Intent (Search - Media).',
     bullets: [
       {
         heading: 'Model Architecture & Feature Pipeline (29 Ordered Features)',
@@ -134,13 +134,13 @@ const PRESENTATION_SLIDES: SlideItem[] = [
           'Train R² = 0.98 (RMSE = 0.04) · Test R² = 0.84 (RMSE = 0.11) across multi-year out-of-sample testing.',
       },
       {
-        heading: 'Commercial Decision Rule',
+        heading: 'Score Interpretation & Commercial Playbook (Search - Media)',
         detail:
-          'Positive Score (+0.01 to +1.00): Underserved shopper demand—scale paid search & inventory. Negative Score (-1.00 to -0.01): Media hype saturation—avoid broad awareness spend.',
+          'Positive (+0.20 to +1.00): Organic / Consumer-Led Demand (Untapped Opportunity). Balanced (-0.05 to +0.20): Synchronized Market (Healthy Equilibrium). Negative (-1.00 to -0.05): Press-Heavy / Editorial Noise (Over-Reported Saturated PR).',
       },
     ],
     footerNote:
-      'Slide 05 / 10 · API Endpoint: POST /predict/divergence · Real-Time Opportunity Detector',
+      'Slide 05 / 10 · API Endpoint: POST /predict/divergence · Attention-Intent Opportunity Detector',
   },
   {
     number: '06',
@@ -259,9 +259,9 @@ const PRESENTATION_SLIDES: SlideItem[] = [
           'Identify high-potential markets in Premium Organic Growth Engines or Explosive Grassroots Opportunities using the weekly updated segment reports.',
       },
       {
-        heading: 'Step 02 · Verify (Demand vs. Hype Divergence Score)',
+        heading: 'Step 02 · Verify (Attention-Intent Divergence Score)',
         detail:
-          'Confirm a positive Divergence Score (+0.01 to +1.00) so marketing and inventory capital is deployed into genuine shopper demand rather than media hype.',
+          'Confirm an Attention-Intent Divergence Score in the positive range (+0.20 to +1.00) so marketing and inventory capital is deployed into organic shopper demand rather than saturated press noise.',
       },
       {
         heading: 'Step 03 · Forecast (4-Week Search Interest Outlook)',
