@@ -1,9 +1,9 @@
 import React from 'react';
 import {
-  Activity,
   Clock,
   Layers,
   LayoutDashboard,
+  MessageSquareText,
   TrendingUp,
 } from 'lucide-react';
 import { AppPage } from '../types/models';
@@ -35,6 +35,13 @@ const SIDEBAR_ITEMS: {
     icon: Layers,
   },
   {
+    id: 'emotion-detection',
+    label: 'TxtVibs-Class-Emotion-Detection',
+    subtitle: 'Social Media Emotion Classifier',
+    accentColor: 'text-emerald-400',
+    icon: MessageSquareText,
+  },
+  {
     id: 'history',
     label: 'History',
     subtitle: 'Saved Market Analyses',
@@ -52,7 +59,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       {/* Desktop Left Side Navigation Bar */}
       <aside
         aria-label="Dashboard Workspace Navigation"
-        className="hidden lg:flex lg:flex-col lg:w-64 shrink-0 bg-aura-sidebar text-slate-200 border-r border-slate-800/80 min-h-[calc(100vh-4rem)] select-none"
+        className="hidden lg:flex lg:flex-col lg:w-[276px] shrink-0 bg-aura-sidebar text-slate-200 border-r border-slate-800/80 min-h-[calc(100vh-4rem)] select-none"
       >
         <div className="p-5 border-b border-slate-800/80">
           <button

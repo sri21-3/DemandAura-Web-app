@@ -14,6 +14,7 @@ const WORKSPACE_PAGES = new Set<AppPage>([
   'divergence',
   'forecast',
   'segmentation',
+  'emotion-detection',
   'history',
 ]);
 

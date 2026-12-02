@@ -15,6 +15,7 @@ import { AuthView, ProfilePage } from './pages/AuthPages';
 import { ContactPage } from './pages/ContactPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DivergencePage } from './pages/DivergencePage';
+import { EmotionDetectionPage } from './pages/EmotionDetectionPage';
 import { ForecastPage } from './pages/ForecastPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
@@ -34,6 +35,7 @@ const WORKSPACE_PAGES = new Set<AppPage>([
   'divergence',
   'forecast',
   'segmentation',
+  'emotion-detection',
   'history',
 ]);
 
@@ -67,6 +69,10 @@ function parsePageFromLocation(): AppPage {
         return 'forecast';
       case 'segmentation':
         return 'segmentation';
+      case 'emotion-detection':
+      case 'txtvibs':
+      case 'txtvibs-class-emotion-detection':
+        return 'emotion-detection';
       case 'history':
         return 'history';
       case 'signin':
@@ -296,6 +302,10 @@ function AppShell() {
                       ]);
                     }}
                   />
+                )}
+
+                {currentPage === 'emotion-detection' && (
+                  <EmotionDetectionPage />
                 )}
 
                 {currentPage === 'history' && (

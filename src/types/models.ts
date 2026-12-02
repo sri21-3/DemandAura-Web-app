@@ -202,6 +202,7 @@ export type AppPage =
   | 'divergence'
   | 'forecast'
   | 'segmentation'
+  | 'emotion-detection'
   | 'history'
   | 'about'
   | 'contact'
@@ -228,4 +229,28 @@ export interface PipelineExecutionMeta {
   timestampIso: string;
   responseStatus: number;
 }
+
+export interface TopEmotion {
+  emotion: string;
+  percentage: number;
+}
+
+export interface EmotionPredictionResult {
+  text: string;
+  cleaned_text: string;
+  final_emotions: string[];
+  top_emotions: TopEmotion[];
+  percentages: Record<string, number>;
+}
+
+export interface TxtVibsPredictRequest {
+  texts: string[];
+}
+
+export interface TxtVibsPredictResponse {
+  threshold_percent: number;
+  classes: string[];
+  results: EmotionPredictionResult[];
+}
+
 

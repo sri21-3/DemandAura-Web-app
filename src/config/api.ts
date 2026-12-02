@@ -24,6 +24,9 @@ export const API_ENDPOINTS = {
   REPORTS_4W_SEGMENTATION: '/reports/4-weeks-segmentation',
 } as const;
 
+export const TXTVIBS_PREDICT_ENDPOINT =
+  'https://txtvibs-emotion-api-701145753875.asia-south1.run.app/predict';
+
 export const VALID_COUNTRIES: {
   value: CanonicalCountry;
   label: string;

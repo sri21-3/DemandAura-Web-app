@@ -152,6 +152,45 @@ async function startServer() {
     }
   });
 
+  // Proxy gateway for TxtVibs Social Media Emotion Classifier on Cloud Run
+  app.post('/api/txtvibs/predict', async (req: Request, res: Response) => {
+    const targetUrl =
+      'https://txtvibs-emotion-api-701145753875.asia-south1.run.app/predict';
+
+    try {
+      const result = await fetchUpstreamWithRetry(
+        targetUrl,
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(req.body ?? {}),
+        },
+        3
+      );
+
+      if (!result.isJson) {
+        res.status(503).json({
+          detail:
+            'TxtVibs emotion model server is warming up. Please try again in a few seconds.',
+        });
+        return;
+      }
+
+      res.status(result.status);
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.send(result.bodyText);
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : 'Upstream request failed';
+      res.status(502).json({
+        detail: `Failed to reach TxtVibs emotion server: ${message}`,
+      });
+    }
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
