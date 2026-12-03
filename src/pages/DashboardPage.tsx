@@ -15,7 +15,9 @@ import {
   Clock,
   Globe,
   Layers,
+  MessageSquareText,
   RefreshCw,
+  ScanBarcode,
   TrendingUp,
 } from 'lucide-react';
 import { formatEntityLabel } from '../config/api';
@@ -125,7 +127,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       [...fourWeekClusters]
         .sort(
           (a, b) =>
-            b.search_interest_trend_slope - a.search_interest_trend_slope
+            Number(b.search_interest_trend_slope ?? 0) -
+            Number(a.search_interest_trend_slope ?? 0)
         )
         .slice(0, 6),
     [fourWeekClusters]
@@ -136,7 +139,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     () =>
       [...overallClusters]
         .sort(
-          (a, b) => b.mean_demand_to_hype_ratio - a.mean_demand_to_hype_ratio
+          (a, b) =>
+            Number(b.mean_demand_to_hype_ratio ?? 0) -
+            Number(a.mean_demand_to_hype_ratio ?? 0)
         )
         .slice(0, 6),
     [overallClusters]
@@ -153,8 +158,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           r.category
         )}`,
         segmentName: r.Cluster_Name || 'Market Segment',
-        growthSlope: Number(r.search_interest_trend_slope.toFixed(2)),
-        searchInterest: Number(r.mean_search_interest.toFixed(1)),
+        growthSlope: Number(Number(r.search_interest_trend_slope ?? 0).toFixed(2)),
+        searchInterest: Number(Number(r.mean_search_interest ?? 0).toFixed(1)),
       })),
     [topMomentum4W]
   );
@@ -175,18 +180,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         row.Cluster_Name ||
         'Unassigned';
       const existing = map.get(segName);
+      const rowSearch = Number(row.mean_search_interest ?? 0);
       if (!existing) {
         map.set(segName, {
           segmentName: segName,
           marketCount: 1,
-          avgSearch: row.mean_search_interest,
+          avgSearch: rowSearch,
         });
       } else {
         const nextCount = existing.marketCount + 1;
         existing.avgSearch =
-          (existing.avgSearch * existing.marketCount +
-            row.mean_search_interest) /
-          nextCount;
+          (existing.avgSearch * existing.marketCount + rowSearch) / nextCount;
         existing.marketCount = nextCount;
       }
     }
@@ -257,7 +261,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
             Real-time attention-intent divergence signals, 4-week search
-            interest trajectories, and dynamic weekly market segment reports.
+            interest trajectories, dynamic weekly market segment reports, retail
+            checkout product detection, and social media emotion analysis.
           </p>
         </div>
 
@@ -316,9 +321,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
           <div className="text-xs text-emerald-700 font-mono-tabular font-semibold">
             {topFastestMarket
-              ? `+${topFastestMarket.search_interest_trend_slope.toFixed(
-                  2
-                )} weekly growth · ${
+              ? `+${Number(
+                  topFastestMarket.search_interest_trend_slope ?? 0
+                ).toFixed(2)} weekly growth · ${
                   topFastestMarket.Cluster_Name || 'Momentum Leader'
                 }`
               : 'Calculating 4-week momentum...'}
@@ -340,9 +345,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
           <div className="text-xs text-indigo-700 font-mono-tabular font-medium">
             {topUnderservedMarket
-              ? `Demand-to-Media Ratio: ${topUnderservedMarket.mean_demand_to_hype_ratio.toFixed(
-                  2
-                )}`
+              ? `Demand-to-Media Ratio: ${Number(
+                  topUnderservedMarket.mean_demand_to_hype_ratio ?? 0
+                ).toFixed(2)}`
               : 'Calculating demand ratio...'}
           </div>
         </div>
@@ -363,6 +368,71 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               className="text-purple-700 font-medium underline hover:text-purple-900 cursor-pointer"
             >
               View saved predictions &amp; notes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Specialized Retail & Social Intelligence Modules */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="card-aura rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between gap-4">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-600" />
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-teal-700 font-semibold">
+              <span>Checkout Product Detection · 45 Product Types</span>
+              <ScanBarcode className="w-4 h-4 text-teal-600 shrink-0" />
+            </div>
+            <h2 className="text-base font-bold text-slate-900">
+              Retail checkout
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Upload checkout images through a checkout workflow configured to
+              detect and count 45 types of packaged retail products—returning
+              product labels, confidence scores, and basket counts.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <span className="text-xs text-slate-500">
+              45 packaged retail products · Itemized counts
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('retail-checkout')}
+              className="px-4 py-2 text-xs font-semibold text-white btn-aura-primary rounded-xl cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <span>Open Retail checkout</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="card-aura rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between gap-4">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-500 to-indigo-500" />
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-emerald-700 font-semibold">
+              <span>Social Media Emotion Classifier · 6 Emotions</span>
+              <MessageSquareText className="w-4 h-4 text-emerald-600 shrink-0" />
+            </div>
+            <h2 className="text-base font-bold text-slate-900">
+              TxtVibs-Emotion Detection
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Analyze social media comments and buyer feedback line by line to
+              surface the strongest emotion signals across 😠 Anger, 😨 Fear,
+              😊 Joy, 😐 Neutral, 😢 Sadness, and 😲 Surprise.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <span className="text-xs text-slate-500">
+              Batch comment input · Top emotion signals
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('emotion-detection')}
+              className="px-4 py-2 text-xs font-semibold text-white btn-aura-primary rounded-xl cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <span>Open TxtVibs-Emotion Detection</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -635,10 +705,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         {row.Cluster_Name || 'Momentum Segment'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-slate-800">
-                        {row.mean_search_interest.toFixed(2)}
+                        {Number(row.mean_search_interest ?? 0).toFixed(2)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-emerald-700 font-bold">
-                        +{row.search_interest_trend_slope.toFixed(2)}
+                        +{Number(row.search_interest_trend_slope ?? 0).toFixed(2)}
                       </td>
                     </tr>
                   ))}
@@ -715,10 +785,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         {row.Cluster_Name || 'Strategic Segment'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-slate-800">
-                        {row.mean_media_volume.toFixed(1)}
+                        {Number(row.mean_media_volume ?? 0).toFixed(1)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-indigo-700 font-bold">
-                        {row.mean_demand_to_hype_ratio.toFixed(2)}
+                        {Number(row.mean_demand_to_hype_ratio ?? 0).toFixed(2)}
                       </td>
                     </tr>
                   ))}

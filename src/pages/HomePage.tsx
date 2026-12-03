@@ -10,8 +10,10 @@ import {
   Database,
   Globe,
   Layers,
+  MessageSquareText,
   Pause,
   Play,
+  ScanBarcode,
   Sparkles,
   TrendingUp,
   Zap,
@@ -25,7 +27,7 @@ import {
   VALID_CATEGORIES,
   VALID_COUNTRIES,
 } from '../config/api';
-import { AppPage, CanonicalCategory, CanonicalCountry, HealthResponse } from '../types/models';
+import { AppPage, CanonicalCategory, HealthResponse } from '../types/models';
 
 interface HomePageProps {
   onNavigate: (page: AppPage) => void;
@@ -71,8 +73,6 @@ const CATEGORY_ACCENTS: Record<
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const [selectedCategoryTab, setSelectedCategoryTab] =
     useState<CanonicalCategory>('Fashion_Beauty');
-  const [selectedCountryKey, setSelectedCountryKey] =
-    useState<CanonicalCountry>('United_States');
   const [isAutoPlay, setIsAutoPlay] = useState<boolean>(true);
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [cycleProgress, setCycleProgress] = useState<number>(0);
@@ -109,9 +109,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const activeCategory =
     VALID_CATEGORIES.find((c) => c.value === selectedCategoryTab) ||
     VALID_CATEGORIES[0];
-  const activeCountry =
-    VALID_COUNTRIES.find((c) => c.value === selectedCountryKey) ||
-    VALID_COUNTRIES[0];
 
   return (
     <div className="space-y-12 lg:space-y-16 pb-12">
@@ -151,8 +148,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
               Uncover genuine market interest, filter out transient media hype, and
-              forecast 4-week demand trends across 14 countries in Fashion &amp; Beauty,
-              Fitness &amp; Wearables, and Nutrition &amp; Diets.
+              forecast 4-week demand trends across 14 countries—now expanded with
+              visual Retail checkout product detection and TxtVibs-Emotion Detection
+              for social media sentiment.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3.5">
@@ -485,92 +483,83 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Interactive Global Market Coverage Explorer */}
+      {/* New Applied Retail & Social Intelligence Tools */}
       <section className="max-w-[1400px] mx-auto px-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div className="space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-              Worldwide Regional Intelligence
-            </div>
-            <h3 className="text-xl font-bold text-slate-900">
-              14 Global Economies Monitored Every Week
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600">
-              Click any country to review its regional economic tier and active lifestyle coverage.
-            </p>
+        <div className="space-y-1">
+          <div className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+            Expanded Workspace Capabilities
           </div>
-
-          <div className="text-xs text-slate-500 font-mono">
-            Selected: <strong className="text-slate-900">{activeCountry.label}</strong> ({activeCountry.iso2})
-          </div>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Retail Vision &amp; Social Emotion Intelligence
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
+            Complement macro demand forecasting with store-level checkout product
+            detection and social comment emotion classification directly inside
+            your DemandAura workspace.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-          {VALID_COUNTRIES.map((c) => {
-            const isSelected = c.value === selectedCountryKey;
-            return (
-              <button
-                key={c.value}
-                type="button"
-                onClick={() => setSelectedCountryKey(c.value)}
-                className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-cyan-400/50'
-                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-900'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs truncate">{c.label}</span>
-                  <span
-                    className={`text-[10px] font-mono font-semibold ${
-                      isSelected ? 'text-cyan-300' : 'text-teal-700'
-                    }`}
-                  >
-                    {c.iso2}
-                  </span>
-                </div>
-                <div
-                  className={`text-[11px] truncate mt-0.5 ${
-                    isSelected ? 'text-slate-300' : 'text-slate-500'
-                  }`}
-                >
-                  {c.region}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Country Context Card */}
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-teal-100/80 text-teal-800 flex items-center justify-center font-bold font-mono">
-              {activeCountry.iso2}
-            </div>
-            <div className="space-y-0.5">
-              <div className="font-bold text-slate-900 text-sm">
-                {activeCountry.label} · {activeCountry.region}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="card-aura rounded-2xl p-6 space-y-4 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-600" />
+            <div className="space-y-3 pt-1">
+              <div className="flex items-center justify-between text-xs font-semibold text-teal-700">
+                <span>Computer Vision · 45 Product Types</span>
+                <ScanBarcode className="w-4 h-4 text-teal-600 shrink-0" />
               </div>
-              <div className="text-slate-500 text-[11px]">
-                3 Core Lifestyle Sectors · Multi-Signal Search &amp; Media Tracking · Holiday Calendar Synchronized
+              <h3 className="text-lg font-bold text-slate-900">
+                Retail checkout
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Detects retail products in checkout images through a checkout
+                workflow configured to detect and count 45 types of packaged
+                retail products, returning product labels, confidence scores,
+                and item counts.
+              </p>
+              <div className="text-xs text-slate-500">
+                Drag-and-drop upload · 45 packaged retail products · Basket counts
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-slate-600 font-mono">
-            <div>
-              <span className="text-slate-400">Tracked Sectors:</span> 3/3
-            </div>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <div>
-              <span className="text-slate-400">Update Cycle:</span> Weekly
-            </div>
-            <span aria-hidden="true" className="text-slate-300">·</span>
-            <div>
-              <span className="text-slate-400">Baseline:</span> 3+ Years
+          <div className="card-aura rounded-2xl p-6 space-y-4 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-500 to-indigo-500" />
+            <div className="space-y-3 pt-1">
+              <div className="flex items-center justify-between text-xs font-semibold text-emerald-700">
+                <span>Social Media Emotion Classifier · 6 Emotions</span>
+                <MessageSquareText className="w-4 h-4 text-emerald-600 shrink-0" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900">
+                TxtVibs-Emotion Detection
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Paste social media comments, campaign reactions, or customer
+                reviews to detect the top emotional signals per line across 6
+                Emotions: 😠 Anger, 😨 Fear, 😊 Joy, 😐 Neutral, 😢 Sadness, and
+                😲 Surprise.
+              </p>
+              <div className="text-xs text-slate-500">
+                Multi-comment input · Top emotion signals with percentages
+              </div>
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Global Market Coverage Country List */}
+      <section className="max-w-[1400px] mx-auto px-6 space-y-4">
+        <div className="space-y-1">
+          <div className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+            Worldwide Regional Coverage
+          </div>
+          <h3 className="text-xl font-bold text-slate-900">
+            14 Global Economies Monitored Every Week
+          </h3>
+        </div>
+
+        <p className="text-sm text-slate-700 leading-relaxed">
+          {VALID_COUNTRIES.map((c) => c.label).join(' · ')}
+        </p>
       </section>
     </div>
   );

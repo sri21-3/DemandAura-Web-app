@@ -4,6 +4,7 @@ import {
   Layers,
   LayoutDashboard,
   MessageSquareText,
+  ScanBarcode,
   TrendingUp,
 } from 'lucide-react';
 import { AppPage } from '../types/models';
@@ -35,8 +36,15 @@ const SIDEBAR_ITEMS: {
     icon: Layers,
   },
   {
+    id: 'retail-checkout',
+    label: 'Retail checkout',
+    subtitle: 'Product & Basket Detection',
+    accentColor: 'text-teal-400',
+    icon: ScanBarcode,
+  },
+  {
     id: 'emotion-detection',
-    label: 'TxtVibs-Class-Emotion-Detection',
+    label: 'TxtVibs-Emotion Detection',
     subtitle: 'Social Media Emotion Classifier',
     accentColor: 'text-emerald-400',
     icon: MessageSquareText,

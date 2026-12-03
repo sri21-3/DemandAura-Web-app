@@ -27,6 +27,62 @@ export const API_ENDPOINTS = {
 export const TXTVIBS_PREDICT_ENDPOINT =
   'https://txtvibs-emotion-api-701145753875.asia-south1.run.app/predict';
 
+export const RETAIL_CHECKOUT_API_BASE_URL =
+  'https://retail-checkout.onrender.com';
+
+export const RETAIL_CHECKOUT_ENDPOINTS = {
+  HEALTH: `${RETAIL_CHECKOUT_API_BASE_URL}/health`,
+  RUN_WORKFLOW: `${RETAIL_CHECKOUT_API_BASE_URL}/run-workflow`,
+} as const;
+
+export const RETAIL_CHECKOUT_PRODUCT_CLASSES: readonly string[] = [
+  'AASHIRVAAD ATTA 2KG',
+  'AASHIRVAAD ATTA 5KG',
+  'All Out Ultra 270ml',
+  'ARIEL POWER GEL FRONT LOAD LIQUID 1.8 L',
+  'Bingo Original Style Potato Chips-Chilli Sprinkled 75 g',
+  'BOURBON DUKES BISCUT 125 g',
+  'Britannia Vita Marie Gold 248 g',
+  'CADBURY OREO CHOCO CREME FAMILY PACK 3 x 91.85 g',
+  'CINTHOL ORIGINAL SOAP X 4',
+  'COLGATE MAX FRESH 150g',
+  'Comfort After Wash Lily Fresh Fabric Conditioner 800 ml',
+  'Comfort Desire Fabric Conditioner 850 ml',
+  'Comfort Perfume Deluxe Royale Fabric Conditioner 800 ml',
+  'DABUR HONEY 750g',
+  'DABUR RED AYURVEDIC FAMILY PACK TOOTH PASTE 200g 100g',
+  'DABUR RED AYURVEDIC TOOTH PASTE 150 g',
+  'Dabur Red Bae Fresh Gel 2 x 300g',
+  'DETTOL ANTISEPTIC LIQUID 1300 ml',
+  'EXO ROUND GINGER',
+  'GODREJ NO.1 LIME ALOVERA',
+  'HIDE AND SEEK FILLS',
+  'Kurkure Chilli Chatka 72 g',
+  'LAYS CHILE LIMON CHIPS 48g',
+  'LAYS CLASSIC SALTED 75 g',
+  'LIZOL DISINFECTANT CITRUS 1.8 L',
+  'LIZOL DISINFECTANT FLORAL 975ML',
+  'LOTTE CHOCO PIE ORIGINAL With Rich Marshmallow x 18 23g',
+  'MAGGI NOODLES x 1',
+  'MAGGI NOODLES x 4',
+  'MORTEIN X3 REFILLS',
+  'MOTHERS MIXED PICKLE 1kg',
+  'OMNIGEL ROLL-ON PAIN EXPERT',
+  'ORGANIC RED POHA',
+  'ORGANIC WHITE POHA',
+  'PARLE MONACO x 8',
+  'PARLE-G 800g',
+  'PUFFED RICE',
+  'SANDWICHBREAD 800 G',
+  'SUNLITE CLOVES 100 g',
+  'SURF EXCEL MATIC FRONTLOAD 1L',
+  'SURF EXCEL MATIC LIQUID 50 g',
+  'VIM DISHWASH LEMON',
+  'YIPPEE MAGIC MASALA x 4',
+  'Yoga Bar Dark Chocolate Cranberry Super Muesli 400 g',
+  'Yogabar Super Muesli 400g',
+];
+
 export const VALID_COUNTRIES: {
   value: CanonicalCountry;
   label: string;

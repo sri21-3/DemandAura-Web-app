@@ -9,7 +9,9 @@ import {
   Globe,
   Layers,
   LineChart,
+  MessageSquareText,
   Newspaper,
+  ScanBarcode,
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
@@ -17,6 +19,7 @@ import aboutImage from '../assets/images/about_pipeline_architecture_17907055979
 import { DemandAuraLogo } from '../components/DemandAuraLogo';
 import {
   FEATURE_DESCRIPTIONS,
+  RETAIL_CHECKOUT_PRODUCT_CLASSES,
   VALID_CATEGORIES,
 } from '../config/api';
 import { AppPage, CanonicalCategory } from '../types/models';
@@ -31,6 +34,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   >('all');
   const [selectedCategoryTaxonomy, setSelectedCategoryTaxonomy] =
     useState<CanonicalCategory>('Fashion_Beauty');
+  const [showRetailClasses, setShowRetailClasses] = useState<boolean>(false);
 
   const activeCategory =
     VALID_CATEGORIES.find((c) => c.value === selectedCategoryTaxonomy) ||
@@ -88,10 +92,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               multi-year consumer search behavior alongside global news media coverage, editorial
               sentiment, and macroeconomic indicators across 14 countries and 3 consumer lifestyle
               categories, the platform detects authentic market momentum, filters out transient
-              media hype, and forecasts 4-week forward demand trajectories.
+              media hype, and forecasts 4-week forward demand trajectories—now complemented by
+              Retail checkout object detection and TxtVibs-Emotion Detection for social feedback.
             </p>
 
-            <div className="pt-2 flex items-center gap-4 text-xs text-slate-400">
+            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-400">
               <div className="flex items-center gap-1.5 text-slate-300">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 <span>Multi-Signal Intelligence</span>
@@ -104,7 +109,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               <span aria-hidden="true" className="text-slate-600">·</span>
               <div className="flex items-center gap-1.5 text-slate-300">
                 <CheckCircle2 className="w-4 h-4 text-teal-400" />
-                <span>42 Continuously Tracked Segments</span>
+                <span>Retail Vision &amp; Emotion Analysis</span>
               </div>
             </div>
           </div>
@@ -281,17 +286,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </div>
         </section>
 
-        {/* Section 03: Four Foresight Capabilities & Strategic Playbook */}
+        {/* Section 03: Six Intelligence Capabilities & Strategic Playbook */}
         <section className="space-y-5">
           <div className="space-y-1">
             <div className="text-xs font-semibold uppercase tracking-wider text-teal-700">
               Commercial Capability Matrix
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              03. How Our Four Foresight Tools Guide Your Decisions
+              03. How Our Six Intelligence Tools Guide Your Decisions
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
-              Each capability answers a distinct commercial question for marketing, merchandising, and international expansion teams.
+              Each capability answers a distinct commercial question for marketing, merchandising, retail operations, and international expansion teams.
             </p>
           </div>
 
@@ -394,6 +399,108 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 </div>
               </div>
             </div>
+
+            <div className="card-aura rounded-2xl p-6 space-y-4 border border-slate-200 relative overflow-hidden flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-600" />
+                <div className="flex items-center justify-between text-xs text-teal-800 font-semibold">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ScanBarcode className="w-3.5 h-3.5 text-teal-600" />
+                    <span>Capability 05 · Retail Vision</span>
+                  </span>
+                  <span className="font-mono text-[11px]">
+                    {RETAIL_CHECKOUT_PRODUCT_CLASSES.length} Product Classes
+                  </span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Retail checkout — Product &amp; Basket Detection
+                </h3>
+                <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
+                  <div>
+                    <strong className="text-slate-900">What it reveals:</strong> Uses a
+                    checkout workflow configured to detect and count{' '}
+                    {RETAIL_CHECKOUT_PRODUCT_CLASSES.length} types of packaged
+                    retail products, returning product labels, confidence scores,
+                    and basket counts.
+                  </div>
+                  <div>
+                    <strong className="text-slate-900">Commercial Playbook:</strong> Validate
+                    basket mix and audit point-of-sale product recognition across all{' '}
+                    {RETAIL_CHECKOUT_PRODUCT_CLASSES.length} supported packaged retail products.
+                  </div>
+                </div>
+                {showRetailClasses && (
+                  <ol className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-700 max-h-56 overflow-y-auto pr-1">
+                    {RETAIL_CHECKOUT_PRODUCT_CLASSES.map((item, idx) => (
+                      <li key={item} className="flex items-baseline gap-1.5">
+                        <span className="font-mono-tabular text-teal-700 font-semibold shrink-0">
+                          {idx + 1}.
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+              <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('retail-checkout')}
+                  className="text-xs font-semibold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>Open Retail checkout</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRetailClasses((prev) => !prev)}
+                  className="text-xs font-medium text-slate-600 hover:text-slate-900 underline cursor-pointer"
+                >
+                  {showRetailClasses
+                    ? 'Hide 45 product classes'
+                    : `View all ${RETAIL_CHECKOUT_PRODUCT_CLASSES.length} product classes`}
+                </button>
+              </div>
+            </div>
+
+            <div className="card-aura rounded-2xl p-6 space-y-4 border border-slate-200 relative overflow-hidden flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-500 to-indigo-500" />
+                <div className="flex items-center justify-between text-xs text-emerald-800 font-semibold">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MessageSquareText className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Capability 06 · Social Media Emotion Classifier</span>
+                  </span>
+                  <span className="font-mono text-[11px]">6 Emotions</span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900">
+                  TxtVibs-Emotion Detection
+                </h3>
+                <div className="space-y-2 text-xs text-slate-600 leading-relaxed">
+                  <div>
+                    <strong className="text-slate-900">What it reveals:</strong> Scores batch social
+                    media comments and buyer feedback across 6 Emotions (😠 Anger, 😨 Fear, 😊 Joy,
+                    😐 Neutral, 😢 Sadness, 😲 Surprise) and highlights the top emotional signals per
+                    comment.
+                  </div>
+                  <div>
+                    <strong className="text-slate-900">Commercial Playbook:</strong> Pair quantitative
+                    search demand with qualitative emotional tone from product launches and customer
+                    communities.
+                  </div>
+                </div>
+              </div>
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('emotion-detection')}
+                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>Open TxtVibs-Emotion Detection</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -489,8 +596,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               Ready to explore genuine consumer trends?
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Empowering commercial teams with clear, actionable consumer demand intelligence across
-              14 global economies and 3 high-velocity lifestyle categories.
+              Empowering commercial teams with consumer demand foresight across
+              14 global economies alongside retail checkout vision detection and
+              social media emotion classification.
             </p>
           </div>
 

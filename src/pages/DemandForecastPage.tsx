@@ -46,6 +46,8 @@ import {
 import {
   CanonicalCategory,
   CanonicalCountry,
+  ChatbotActivePageState,
+  ChatbotFilterOverride,
   DivergenceResponse,
   ForecastResponse,
   MarkdownReportResponse,
@@ -231,6 +233,8 @@ export interface DemandForecastPageProps {
   overallReport?: MarkdownReportResponse | null;
   fourWeekReport?: MarkdownReportResponse | null;
   initialViewMode?: 'all' | 'forecast' | 'divergence';
+  chatbotFilterOverride?: ChatbotFilterOverride | null;
+  onActiveViewChange?: (snapshot: ChatbotActivePageState) => void;
 }
 
 export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
@@ -239,6 +243,8 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
   overallReport = null,
   fourWeekReport = null,
   initialViewMode = 'all',
+  chatbotFilterOverride = null,
+  onActiveViewChange,
 }) => {
   const { profile, logPrediction } = useAuth();
 
@@ -271,15 +277,19 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
 
   const timerRef = useRef<number | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
+  const lastOverrideKeyRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (lastOverrideKeyRef.current !== null || chatbotFilterOverride) {
+      return;
+    }
     if (profile?.preferredCountry) {
       setSelectedCountry(profile.preferredCountry);
     }
     if (profile?.preferredCategory) {
       setSelectedCategory(profile.preferredCategory);
     }
-  }, [profile]);
+  }, [profile, chatbotFilterOverride]);
 
   useEffect(() => {
     return () => {
@@ -317,10 +327,16 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
     },
   ];
 
-  // Execute full combined analysis (Divergence + Forecast)
-  const handleRunCombinedAnalysis = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (loading) return;
+  // Execute full combined analysis (Divergence + Forecast) for explicit market params
+  const runCombinedAnalysisFor = async (
+    targetCountry: CanonicalCountry,
+    targetCategory: CanonicalCategory,
+    noteOverride?: string
+  ) => {
+    if (timerRef.current) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
 
     setLoading(true);
     setElapsedMs(0);
@@ -335,12 +351,14 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
       setElapsedMs(Math.round(performance.now() - startTs));
     }, 200);
 
+    const activeNotes = noteOverride ?? notes;
+
     try {
       // Validate inputs
       const validatedInput = validateRequiredMarketInput(
         {
-          country_name: selectedCountry,
-          category: selectedCategory,
+          country_name: targetCountry,
+          category: targetCategory,
         },
         API_ENDPOINTS.FORECAST_SEARCH_INTEREST
       );
@@ -385,7 +403,7 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
         numericResult: Number(meanVal.toFixed(4)),
         recordDate: horizonLabel,
         predictionStatus: 'success',
-        notes,
+        notes: activeNotes,
       });
     } catch (err: unknown) {
       const errMessage =
@@ -412,13 +430,13 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
         await logPrediction({
           modelType: 'forecast',
           modelDisplayName: 'Demand & Forecast Analysis',
-          countryName: selectedCountry,
-          category: selectedCategory,
+          countryName: targetCountry,
+          category: targetCategory,
           summaryValue: `Error: ${errMessage.slice(0, 140)}`,
           numericResult: 0,
           recordDate: new Date().toISOString().slice(0, 10),
           predictionStatus: 'error',
-          notes,
+          notes: activeNotes,
         });
       } catch {
         // Non-blocking
@@ -432,9 +450,40 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
     }
   };
 
+  const handleRunCombinedAnalysis = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (loading) return;
+    await runCombinedAnalysisFor(selectedCountry, selectedCategory);
+  };
+
+  useEffect(() => {
+    if (!chatbotFilterOverride) return;
+    if (lastOverrideKeyRef.current === chatbotFilterOverride.key) return;
+    lastOverrideKeyRef.current = chatbotFilterOverride.key;
+
+    const nextCountry = chatbotFilterOverride.country || selectedCountry;
+    const nextCategory = chatbotFilterOverride.category || selectedCategory;
+
+    if (chatbotFilterOverride.country) {
+      setSelectedCountry(chatbotFilterOverride.country);
+    }
+    if (chatbotFilterOverride.category) {
+      setSelectedCategory(chatbotFilterOverride.category);
+    }
+
+    void runCombinedAnalysisFor(nextCountry, nextCategory);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatbotFilterOverride]);
+
   // Forecast data processing
-  const historical = forecast?.historical_points || [];
-  const forecastPoints = forecast?.forecast_points || [];
+  const historical = useMemo(
+    () => forecast?.historical_points ?? [],
+    [forecast]
+  );
+  const forecastPoints = useMemo(
+    () => forecast?.forecast_points ?? [],
+    [forecast]
+  );
 
   const hasHistorical = historical.length > 0;
   const meanHistorical =
@@ -467,6 +516,55 @@ export const DemandForecastPage: React.FC<DemandForecastPageProps> = ({
     hasHistorical && meanHistorical > 0
       ? ((meanForecast - meanHistorical) / meanHistorical) * 100
       : 0;
+
+  const lastSnapshotJsonRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!onActiveViewChange) return;
+    const snapshot = {
+      page: 'forecast' as const,
+      country: selectedCountry,
+      category: selectedCategory,
+      forecastViewTab: activeTab,
+      divergenceScore: divergence
+        ? Number(divergence.predicted_divergence_score.toFixed(3))
+        : null,
+      divergenceStatus: divergence
+        ? divergence.predicted_divergence_score >= 0.2
+          ? 'Organic / Consumer-Led Demand'
+          : divergence.predicted_divergence_score >= -0.05
+          ? 'Synchronized Market'
+          : 'Press-Heavy / Editorial Noise'
+        : null,
+      historicalAvg: hasHistorical ? Number(meanHistorical.toFixed(2)) : null,
+      forecastAvg:
+        forecastPoints.length > 0 ? Number(meanForecast.toFixed(2)) : null,
+      peakWeek: peakPoint ? peakPoint.week_date : null,
+      peakValue: peakPoint
+        ? Number(peakPoint.predicted_search_interest.toFixed(2))
+        : null,
+      historicalPoints: historical.map((p) => ({
+        week_date: p.week_date,
+        search_interest: Number(p.search_interest.toFixed(2)),
+      })),
+      forecastPoints: forecastPoints.map((p) => ({
+        week_date: p.week_date,
+        predicted_search_interest: Number(p.predicted_search_interest.toFixed(2)),
+      })),
+    };
+    const serialized = JSON.stringify(snapshot);
+    if (lastSnapshotJsonRef.current === serialized) return;
+    lastSnapshotJsonRef.current = serialized;
+    onActiveViewChange(snapshot);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    onActiveViewChange,
+    selectedCountry,
+    selectedCategory,
+    activeTab,
+    divergence,
+    forecast,
+  ]);
 
   // Build unified continuous 8-week array with readable week dates (NO W+1/W-1)
   interface TimelinePoint {

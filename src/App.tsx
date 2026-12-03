@@ -4,11 +4,12 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { AssistantChatWidget } from './components/AssistantChatWidget';
 import { DashboardSidebar } from './components/DashboardSidebar';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminPage } from './pages/AdminPage';
 import { AuthView, ProfilePage } from './pages/AuthPages';
@@ -20,11 +21,17 @@ import { ForecastPage } from './pages/ForecastPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { HomePage } from './pages/HomePage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
+import { RetailCheckoutPage } from './pages/RetailCheckoutPage';
 import { SegmentationPage } from './pages/SegmentationPage';
 import { TermsOfServicePage } from './pages/TermsOfServicePage';
 import { nexusDemandApi } from './services/nexusDemandApi';
 import {
   AppPage,
+  CanonicalCategory,
+  CanonicalCountry,
+  ChatbotAction,
+  ChatbotActivePageState,
+  ChatbotFilterOverride,
   HealthResponse,
   MarkdownReportResponse,
   SegmentationRecord,
@@ -35,9 +42,57 @@ const WORKSPACE_PAGES = new Set<AppPage>([
   'divergence',
   'forecast',
   'segmentation',
+  'retail-checkout',
   'emotion-detection',
   'history',
 ]);
+
+function mapRouteToPage(route: string): AppPage {
+  const normalized = route.replace(/^\/+|\/+$/g, '').toLowerCase();
+  switch (normalized) {
+    case 'privacy':
+    case 'privacy-policy':
+      return 'privacy';
+    case 'terms':
+    case 'terms-of-service':
+      return 'terms';
+    case 'about':
+      return 'about';
+    case 'contact':
+      return 'contact';
+    case 'dashboard':
+      return 'dashboard';
+    case 'divergence':
+      return 'divergence';
+    case 'forecast':
+      return 'forecast';
+    case 'segmentation':
+      return 'segmentation';
+    case 'retail-checkout':
+    case 'retail_checkout':
+    case 'retailcheckout':
+      return 'retail-checkout';
+    case 'emotion-detection':
+    case 'txtvibs':
+    case 'txtvibs-emotion-detection':
+    case 'txtvibs-class-emotion-detection':
+      return 'emotion-detection';
+    case 'history':
+      return 'history';
+    case 'signin':
+    case 'login':
+      return 'signin';
+    case 'signup':
+    case 'register':
+      return 'signup';
+    case 'profile':
+      return 'profile';
+    case 'admin':
+      return 'admin';
+    default:
+      return 'home';
+  }
+}
 
 function parsePageFromLocation(): AppPage {
   try {
@@ -49,52 +104,92 @@ function parsePageFromLocation(): AppPage {
     const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
 
     const candidate = pageParam || hash || pathname;
-
-    switch (candidate) {
-      case 'privacy':
-      case 'privacy-policy':
-        return 'privacy';
-      case 'terms':
-      case 'terms-of-service':
-        return 'terms';
-      case 'about':
-        return 'about';
-      case 'contact':
-        return 'contact';
-      case 'dashboard':
-        return 'dashboard';
-      case 'divergence':
-        return 'divergence';
-      case 'forecast':
-        return 'forecast';
-      case 'segmentation':
-        return 'segmentation';
-      case 'emotion-detection':
-      case 'txtvibs':
-      case 'txtvibs-class-emotion-detection':
-        return 'emotion-detection';
-      case 'history':
-        return 'history';
-      case 'signin':
-      case 'login':
-        return 'signin';
-      case 'signup':
-      case 'register':
-        return 'signup';
-      case 'profile':
-        return 'profile';
-      case 'admin':
-        return 'admin';
-      default:
-        return 'home';
-    }
+    return mapRouteToPage(candidate);
   } catch {
     return 'home';
   }
 }
 
+interface WorkspaceErrorBoundaryProps {
+  resetKey: string;
+  onGoHome: () => void;
+  children: React.ReactNode;
+}
+
+interface WorkspaceErrorBoundaryState {
+  hasError: boolean;
+  errorMessage: string;
+}
+
+class WorkspaceErrorBoundary extends React.Component<
+  WorkspaceErrorBoundaryProps,
+  WorkspaceErrorBoundaryState
+> {
+  constructor(props: WorkspaceErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, errorMessage: '' };
+  }
+
+  static getDerivedStateFromError(error: Error): WorkspaceErrorBoundaryState {
+    return {
+      hasError: true,
+      errorMessage: error?.message || 'Unexpected rendering error.',
+    };
+  }
+
+  componentDidUpdate(prevProps: WorkspaceErrorBoundaryProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, errorMessage: '' });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="max-w-xl mx-auto px-6 py-16 text-center space-y-4">
+          <div className="bg-white border border-rose-200 rounded-2xl p-6 shadow-sm space-y-3">
+            <h2 className="text-base font-bold text-slate-900">
+              Unable to render this view
+            </h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {this.state.errorMessage}
+            </p>
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  this.setState({ hasError: false, errorMessage: '' })
+                }
+                className="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-300 rounded-xl hover:bg-slate-50 cursor-pointer"
+              >
+                Retry View
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ hasError: false, errorMessage: '' });
+                  this.props.onGoHome();
+                }}
+                className="px-4 py-2 text-xs font-semibold text-white btn-aura-primary rounded-xl cursor-pointer"
+              >
+                Return Home
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function AppShell() {
+  const { user, profile, predictions } = useAuth();
   const [currentPage, setCurrentPage] = useState<AppPage>(parsePageFromLocation);
+  const [chatbotFilterOverride, setChatbotFilterOverride] =
+    useState<ChatbotFilterOverride | null>(null);
+  const [activePageSnapshot, setActivePageSnapshot] =
+    useState<ChatbotActivePageState | null>(null);
   const [systemAnnouncement, setSystemAnnouncement] = useState<string | null>(
     null
   );
@@ -177,18 +272,62 @@ function AppShell() {
     loadClusterReports();
   }, [checkBackendHealth, loadClusterTables, loadClusterReports]);
 
-  const handleNavigate = useCallback((page: AppPage) => {
-    setCurrentPage(page);
-    try {
-      const targetPath = page === 'home' ? '/' : `/${page}`;
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({ page }, '', targetPath);
+  const handleNavigate = useCallback(
+    (page: AppPage, customPath?: string) => {
+      setCurrentPage(page);
+      if (
+        page !== 'forecast' &&
+        page !== 'divergence' &&
+        page !== 'segmentation'
+      ) {
+        setActivePageSnapshot(null);
       }
-    } catch {
-      // ignore fallback
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+      try {
+        const targetPath =
+          customPath || (page === 'home' ? '/' : `/${page}`);
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({ page }, '', targetPath);
+        }
+      } catch {
+        // ignore fallback
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    []
+  );
+
+  const handleActiveViewChange = useCallback(
+    (nextSnapshot: ChatbotActivePageState) => {
+      setActivePageSnapshot((prev) => {
+        if (prev && JSON.stringify(prev) === JSON.stringify(nextSnapshot)) {
+          return prev;
+        }
+        return nextSnapshot;
+      });
+    },
+    []
+  );
+
+  const handleChatbotNavigate = useCallback(
+    (action: ChatbotAction) => {
+      if (action.type !== 'NAVIGATE' || !action.route) return;
+      const targetPage = mapRouteToPage(action.route);
+
+      if (action.params?.country || action.params?.category) {
+        setChatbotFilterOverride({
+          country: action.params.country as CanonicalCountry | undefined,
+          category: action.params.category as CanonicalCategory | undefined,
+          key: Date.now(),
+        });
+      }
+
+      handleNavigate(
+        targetPage,
+        action.route === '/login' ? '/login' : undefined
+      );
+    },
+    [handleNavigate]
+  );
 
   useEffect(() => {
     const handlePopState = () => {
@@ -228,7 +367,11 @@ function AppShell() {
       )}
 
       <main className="flex-1">
-        {currentPage === 'home' && (
+        <WorkspaceErrorBoundary
+          resetKey={currentPage}
+          onGoHome={() => handleNavigate('home')}
+        >
+          {currentPage === 'home' && (
           <HomePage
             onNavigate={handleNavigate}
             health={health}
@@ -274,6 +417,8 @@ function AppShell() {
                     fourWeekClusters={fourWeekClusters}
                     overallReport={overallReport}
                     fourWeekReport={fourWeekReport}
+                    chatbotFilterOverride={chatbotFilterOverride}
+                    onActiveViewChange={handleActiveViewChange}
                   />
                 )}
 
@@ -283,6 +428,8 @@ function AppShell() {
                     fourWeekClusters={fourWeekClusters}
                     overallReport={overallReport}
                     fourWeekReport={fourWeekReport}
+                    chatbotFilterOverride={chatbotFilterOverride}
+                    onActiveViewChange={handleActiveViewChange}
                   />
                 )}
 
@@ -301,7 +448,13 @@ function AppShell() {
                         loadClusterReports(),
                       ]);
                     }}
+                    chatbotFilterOverride={chatbotFilterOverride}
+                    onActiveViewChange={handleActiveViewChange}
                   />
+                )}
+
+                {currentPage === 'retail-checkout' && (
+                  <RetailCheckoutPage />
                 )}
 
                 {currentPage === 'emotion-detection' && (
@@ -352,12 +505,28 @@ function AppShell() {
           <PrivacyPolicyPage onNavigate={handleNavigate} />
         )}
 
-        {currentPage === 'terms' && (
-          <TermsOfServicePage onNavigate={handleNavigate} />
-        )}
+          {currentPage === 'terms' && (
+            <TermsOfServicePage onNavigate={handleNavigate} />
+          )}
+        </WorkspaceErrorBoundary>
       </main>
 
       <Footer onNavigate={handleNavigate} />
+
+      <AssistantChatWidget
+        currentPage={currentPage}
+        isLoggedIn={Boolean(user)}
+        userDisplayName={profile?.displayName || user?.displayName || undefined}
+        preferredCountry={profile?.preferredCountry}
+        preferredCategory={profile?.preferredCategory}
+        overallClusters={overallClusters}
+        fourWeekClusters={fourWeekClusters}
+        overallReport={overallReport}
+        fourWeekReport={fourWeekReport}
+        savedPredictionsCount={predictions.length}
+        activePageSnapshot={activePageSnapshot}
+        onChatbotNavigate={handleChatbotNavigate}
+      />
     </div>
   );
 }

@@ -202,6 +202,7 @@ export type AppPage =
   | 'divergence'
   | 'forecast'
   | 'segmentation'
+  | 'retail-checkout'
   | 'emotion-detection'
   | 'history'
   | 'about'
@@ -252,5 +253,177 @@ export interface TxtVibsPredictResponse {
   classes: string[];
   results: EmotionPredictionResult[];
 }
+
+export interface RetailCheckoutHealthResponse {
+  status: string;
+  [key: string]: unknown;
+}
+
+export interface RetailCheckoutImageSize {
+  width: number;
+  height: number;
+}
+
+export interface RetailCheckoutDetection {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+  confidence: number;
+  class_id: number;
+  class: string;
+  detection_id: string;
+  parent_id?: string;
+}
+
+export interface RetailCheckoutResponse {
+  workspace_name?: string;
+  workflow_id?: string;
+  image_size: RetailCheckoutImageSize;
+  total_detections: number;
+  class_counts: Record<string, number>;
+  detections: RetailCheckoutDetection[];
+}
+
+export type ChatbotActionType = 'NAVIGATE' | 'NONE';
+
+export interface ChatbotActionParams {
+  country?: CanonicalCountry | string;
+  category?: CanonicalCategory | string;
+}
+
+export interface ChatbotAction {
+  type: ChatbotActionType;
+  route: string | null;
+  params: ChatbotActionParams;
+}
+
+export interface ChatbotResponse {
+  reply: string;
+  action: ChatbotAction;
+}
+
+export interface ChatbotFilterOverride {
+  country?: CanonicalCountry;
+  category?: CanonicalCategory;
+  key: number;
+}
+
+export interface ChatbotActivePageState {
+  page: AppPage;
+  country?: string;
+  category?: string;
+  segment?: string;
+  segmentationMode?: 'overall' | '4w';
+  segmentationTab?: 'table' | 'report';
+  forecastViewTab?: 'all' | 'forecast' | 'divergence';
+  filteredMarketsCount?: number;
+  divergenceScore?: number | null;
+  divergenceStatus?: string | null;
+  historicalAvg?: number | null;
+  forecastAvg?: number | null;
+  peakWeek?: string | null;
+  peakValue?: number | null;
+  forecastPoints?: Array<{ week_date: string; predicted_search_interest: number }>;
+  historicalPoints?: Array<{ week_date: string; search_interest: number }>;
+  spotlightClusterName?: string | null;
+}
+
+export interface ChatbotContextPayload {
+  isLoggedIn: boolean;
+  userDisplayName?: string;
+  currentRoute: string;
+  currentPage: AppPage;
+  activeFilters: {
+    country?: string;
+    category?: string;
+    segment?: string;
+    mode?: 'overall' | '4w';
+  };
+  dashboardKpis?: {
+    totalMarkets: number;
+    savedPredictionsCount: number;
+    fastestRising4W: {
+      country: string;
+      category: string;
+      trendSlope: number;
+      meanSearchInterest: number;
+      demandToMediaRatio: number;
+      segmentName: string;
+    } | null;
+    topUnderserved3Y: {
+      country: string;
+      category: string;
+      demandToMediaRatio: number;
+      meanSearchInterest: number;
+      segmentName: string;
+    } | null;
+  };
+  threeYearSummary?: {
+    reportTitle: string;
+    totalMarkets: number;
+    segments: Array<{
+      label: number;
+      name: string;
+      marketCount: number;
+      keyInsight: string;
+      businessUseCase: string;
+    }>;
+    topBySearchInterest: Array<{
+      country: string;
+      category: string;
+      meanSearchInterest: number;
+      demandToMediaRatio: number;
+      trendSlope: number;
+      segmentName: string;
+    }>;
+    topByDemandToMedia: Array<{
+      country: string;
+      category: string;
+      demandToMediaRatio: number;
+      meanSearchInterest: number;
+      segmentName: string;
+    }>;
+  } | null;
+  fourWeekSummary?: {
+    reportTitle: string;
+    totalMarkets: number;
+    segments: Array<{
+      label: number;
+      name: string;
+      marketCount: number;
+      keyInsight: string;
+    }>;
+    topRisingMarkets: Array<{
+      country: string;
+      category: string;
+      trendSlope: number;
+      meanSearchInterest: number;
+      demandToMediaRatio: number;
+      meanMediaVolume: number;
+      segmentName: string;
+    }>;
+    countryRankings: Array<{
+      country: string;
+      bestCategory: string;
+      maxTrendSlope: number;
+      avgTrendSlope: number;
+      bestCategorySearchInterest: number;
+      bestCategorySegment: string;
+    }>;
+  } | null;
+  activePageSnapshot?: ChatbotActivePageState | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  action?: ChatbotAction;
+  createdAtIso: string;
+  viaVoice?: boolean;
+  error?: boolean;
+}
+
 
 

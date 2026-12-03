@@ -30,6 +30,7 @@ const DEFAULT_SAMPLE_COMMENTS = [
 
 interface EmotionVisualStyle {
   label: string;
+  emoji: string;
   badgeClass: string;
   icon: React.FC<{ className?: string }>;
 }
@@ -37,31 +38,37 @@ interface EmotionVisualStyle {
 const EMOTION_STYLES: Record<string, EmotionVisualStyle> = {
   joy: {
     label: 'Joy',
+    emoji: '😊',
     badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     icon: Smile,
   },
   anger: {
     label: 'Anger',
+    emoji: '😠',
     badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
     icon: Flame,
   },
   fear: {
     label: 'Fear',
+    emoji: '😨',
     badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
     icon: AlertTriangle,
   },
   sadness: {
     label: 'Sadness',
+    emoji: '😢',
     badgeClass: 'bg-blue-50 text-blue-800 border-blue-200',
     icon: Frown,
   },
   surprise: {
     label: 'Surprise',
+    emoji: '😲',
     badgeClass: 'bg-violet-50 text-violet-800 border-violet-200',
     icon: Zap,
   },
   neutral: {
     label: 'Neutral',
+    emoji: '😐',
     badgeClass: 'bg-slate-100 text-slate-800 border-slate-200',
     icon: Minus,
   },
@@ -72,6 +79,7 @@ function getEmotionStyle(emotion: string): EmotionVisualStyle {
   return (
     EMOTION_STYLES[key] || {
       label: emotion.charAt(0).toUpperCase() + emotion.slice(1),
+      emoji: '✨',
       badgeClass: 'bg-cyan-50 text-cyan-900 border-cyan-200',
       icon: Sparkles,
     }
@@ -189,12 +197,12 @@ export const EmotionDetectionPage: React.FC = () => {
             ·
           </span>
           <span className="text-slate-300">
-            6 Emotion Classes (Anger, Fear, Joy, Neutral, Sadness, Surprise)
+            6 Emotions: 😠 Anger, 😨 Fear, 😊 Joy, 😐 Neutral, 😢 Sadness, 😲 Surprise
           </span>
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-          TxtVibs-Class-Emotion-Detection
+          TxtVibs-Emotion Detection
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
           Classify emotional tone across social media comments, customer
@@ -351,10 +359,10 @@ export const EmotionDetectionPage: React.FC = () => {
 
           <div className="pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-1.5">
             <div className="font-semibold text-slate-800">
-              Detected Emotion Classes
+              6 Emotions
             </div>
-            <p className="leading-relaxed text-slate-500">
-              Joy · Anger · Fear · Sadness · Surprise · Neutral
+            <p className="leading-relaxed text-slate-600">
+              😠 Anger · 😨 Fear · 😊 Joy · 😐 Neutral · 😢 Sadness · 😲 Surprise
             </p>
           </div>
         </form>
@@ -441,13 +449,12 @@ export const EmotionDetectionPage: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-2.5">
                         {topBadges.map((top) => {
                           const style = getEmotionStyle(top.emotion);
-                          const Icon = style.icon;
                           return (
                             <span
                               key={top.emotion}
                               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-semibold ${style.badgeClass}`}
                             >
-                              <Icon className="w-4 h-4 shrink-0" />
+                              <span aria-hidden="true">{style.emoji}</span>
                               <span>{style.label}</span>
                               <span className="font-mono-tabular font-bold">
                                 {top.percentage.toFixed(1)}%

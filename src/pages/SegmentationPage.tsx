@@ -31,6 +31,8 @@ import {
 import {
   CanonicalCategory,
   CanonicalCountry,
+  ChatbotActivePageState,
+  ChatbotFilterOverride,
   MarkdownReportResponse,
   PipelineExecutionMeta,
   SegmentationRecord,
@@ -46,6 +48,8 @@ interface SegmentationPageProps {
   reportsLoading?: boolean;
   reportsError?: string | null;
   onRefreshAll?: () => Promise<void>;
+  chatbotFilterOverride?: ChatbotFilterOverride | null;
+  onActiveViewChange?: (snapshot: ChatbotActivePageState) => void;
 }
 
 export const SegmentationPage: React.FC<SegmentationPageProps> = ({
@@ -57,6 +61,8 @@ export const SegmentationPage: React.FC<SegmentationPageProps> = ({
   reportsLoading: propReportsLoading = false,
   reportsError: propReportsError = null,
   onRefreshAll,
+  chatbotFilterOverride = null,
+  onActiveViewChange,
 }) => {
   const { logPrediction } = useAuth();
 
@@ -87,6 +93,7 @@ export const SegmentationPage: React.FC<SegmentationPageProps> = ({
   const [localReportError, setLocalReportError] = useState<string | null>(null);
 
   const timerRef = useRef<number | null>(null);
+  const lastOverrideKeyRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
@@ -95,6 +102,19 @@ export const SegmentationPage: React.FC<SegmentationPageProps> = ({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!chatbotFilterOverride) return;
+    if (lastOverrideKeyRef.current === chatbotFilterOverride.key) return;
+    lastOverrideKeyRef.current = chatbotFilterOverride.key;
+
+    setCountryFilter(chatbotFilterOverride.country || '');
+    setCategoryFilter(chatbotFilterOverride.category || '');
+    setSegmentFilter('all');
+    setQueriedOverall(null);
+    setQueried4W(null);
+    setActiveTab('table');
+  }, [chatbotFilterOverride]);
 
   const fetchLatestReports = async () => {
     setLocalReportLoading(true);
@@ -384,6 +404,36 @@ export const SegmentationPage: React.FC<SegmentationPageProps> = ({
     }
     return null;
   }, [parsedReport, segmentFilter, filteredRows]);
+
+  const spotlightClusterName = spotlightSegmentReport?.clusterName || null;
+  const lastSnapshotJsonRef = useRef<string>('');
+
+  useEffect(() => {
+    if (!onActiveViewChange) return;
+    const snapshot = {
+      page: 'segmentation' as const,
+      country: countryFilter || 'All_14_Countries',
+      category: categoryFilter || 'All_3_Categories',
+      segment: segmentFilter,
+      segmentationMode: mode,
+      segmentationTab: activeTab,
+      filteredMarketsCount: filteredRows.length,
+      spotlightClusterName,
+    };
+    const serialized = JSON.stringify(snapshot);
+    if (lastSnapshotJsonRef.current === serialized) return;
+    lastSnapshotJsonRef.current = serialized;
+    onActiveViewChange(snapshot);
+  }, [
+    onActiveViewChange,
+    countryFilter,
+    categoryFilter,
+    segmentFilter,
+    mode,
+    activeTab,
+    filteredRows.length,
+    spotlightClusterName,
+  ]);
 
   const handleExportCsv = () => {
     if (filteredRows.length === 0) return;
